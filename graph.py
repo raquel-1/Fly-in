@@ -5,6 +5,8 @@ class Graph:
     """Network of zones and the connections between them"""
 
     def __init__(self) -> None:
+        """Initialize an empty drone network graph"""
+
         self._zones: dict[str, Zone] = {}
         self._connections: dict[str, Connection] = {}
         self._neighbors: dict[str, list[str]] = {}
@@ -12,7 +14,12 @@ class Graph:
         self._name_end_zone: str | None = None
 
     def add_zone(self, new_zone: Zone) -> None:
-        """Add zone to map and update start/end if needed"""
+        """Add zone to map and update start/end if needed
+        Args:
+            new_zone: Zone instance to add to the map
+        Raises:
+            ValueError: If a zone with the same name already exists
+        """
         if new_zone.name in self._zones:
             raise ValueError(f"Duplicate zone name: {new_zone.name}")
         self._zones[new_zone.name] = new_zone
@@ -24,17 +31,33 @@ class Graph:
             self._name_end_zone = new_zone.name
 
     def get_zone(self, name: str) -> Zone:
-        """Returns a Zone object given name"""
+        """Returns a Zone object given name
+        Args:
+            name: Name of the target zone
+        Returns:
+            Zone: Matching zone object
+        Raises:
+            KeyError: If no zone with `name` exists in the graph
+        """
         if name not in self._zones:
             raise KeyError(f"Zone '{name}' not exist in the map")
         return self._zones[name]
 
     def get_all_zones(self) -> list[Zone]:
-        """Returns all zones(hubs) of map"""
+        """Returns all zones(hubs) of map
+        Returns:
+            list[Zone]: List of all zone objects
+        """
         return list(self._zones.values())
 
     def add_connection(self, new_connection: Connection) -> None:
-        """Add a bidirectional connection between two _zones"""
+        """Add a bidirectional connection between two _zones
+        Args:
+            new_connection: Connection instance linking `zone_a` and `zone_b`.
+
+        Raises:
+            ValueError: If either zone is missing or the connection exists
+        """
         name_a = new_connection.zone_a
         name_b = new_connection.zone_b
 
@@ -51,7 +74,15 @@ class Graph:
         self._neighbors[name_b].append(name_a)
 
     def get_connection(self, a: str, b: str) -> Connection:
-        """Returns the connection between Zone A and Zone B"""
+        """Returns the connection between Zone A and Zone B
+        Args:
+            a: First zone name.
+            b: Second zone name.
+        Returns:
+            Connection: Connection linking `a` and `b`
+        Raises:
+            KeyError: If no connection exists between `a` and `b`
+        """
         conec_name = f"{a}-{b}"
 
         if conec_name not in self._connections:
@@ -59,7 +90,10 @@ class Graph:
         return self._connections[conec_name]
 
     def get_all_connections(self) -> list[Connection]:
-        """Returns a list of all unique connections (no duplicates)"""
+        """Returns a list of all unique connections (no duplicates)
+        Returns:
+            list[Connection]: Deduplicated list of connection objects
+        """
         unique_connections: list[Connection] = []
 
         for key, connection in self._connections.items():
@@ -70,9 +104,14 @@ class Graph:
     def neighborhood(
             self, name: str, include_blocked: bool = False
     ) -> list[Zone]:
-        """
-        Returns the list of neighboring Zone objects
-        if include_blocked == False, blocked hub not included
+        """Return neighboring zones for a given zone name
+        Args:
+            name: Name of the zone whose neighbors are requested
+            include_blocked: If False, exclude zones with `ZoneType.BLOCKED`
+        Returns:
+            list[Zone]: Neighboring zone objects matching the filter
+        Raises:
+            KeyError: If `name` does not exist in the graph
         """
         neighbors_name = self._neighbors[name]
 
@@ -86,14 +125,24 @@ class Graph:
 
     @property
     def start(self) -> Zone:
-        """Property to directly get the starting hub"""
+        """Get the starting zone of the map
+        Returns:
+            Zone: The configured start zone
+        Raises:
+            ValueError: If no start zone has been defined
+        """
         if self._name_start_zone is None:
             raise ValueError("Start zone is not defined in the map")
         return self._zones[self._name_start_zone]
 
     @property
     def end(self) -> Zone:
-        """Property to directly get the ending hub"""
+        """Get the ending zone of the map
+        Returns:
+            Zone: The configured end zone
+        Raises:
+            ValueError: If no end zone has been defined
+        """
         if self._name_end_zone is None:
             raise ValueError("End zone is not defined in the map")
         return self._zones[self._name_end_zone]
