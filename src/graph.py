@@ -1,4 +1,4 @@
-from models import Zone, Connection, ZoneType
+from src.models import Zone, Connection, ZoneType
 
 
 class Graph:
