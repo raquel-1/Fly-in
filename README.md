@@ -89,7 +89,7 @@ Bidirectional link between two zones.
 
 ### `graph.py`
 
-Custom graph implementation (no `networkx`, `graphlib` or similar). It stores zones and connections and answers questions about the network. It does **not** compute paths and does **not** know anything about drones or turns.
+Custom graph implementation. It stores zones and connections and answers questions about the network. It does **not** compute paths and does **not** know anything about drones or turns.
 
 #### Internal data structures
 

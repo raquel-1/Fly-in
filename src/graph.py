@@ -96,9 +96,10 @@ class Graph:
         """
         unique_connections: list[Connection] = []
 
-        for key, connection in self._connections.items():
-            if key == connection.name:
+        for connection in self._connections.values():
+            if connection not in unique_connections:
                 unique_connections.append(connection)
+
         return unique_connections
 
     def neighborhood(
