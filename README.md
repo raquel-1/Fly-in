@@ -1,3 +1,5 @@
+*This project has been created as part of the 42 curriculum by raqroca-*
+
 # Fly-in
 
 ## Description
@@ -136,6 +138,14 @@ _neighbors   = {"hub": ["roof1"], "roof1": ["hub"]}
 - **`neighborhood(name, include_blocked=False)`**: returns the neighbors of a zone as `Zone` objects. By default it skips blocked zones, so the pathfinder never sees them. It turns the names stored in `_neighbors` into `Zone` objects by looking them up in `_zones`. Raises `KeyError` if the zone does not exist.
 
 - **`start` and `end` (properties)**: return the start and end `Zone`. They are used without parentheses: `graph.start`. Raise `ValueError` if they were not defined.
+
+---
+
+### `parser.py`
+
+
+
+#### Internal data structures
 
 
 ## Technical choices
