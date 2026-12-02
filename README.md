@@ -189,3 +189,4 @@ Classes that hold internal state and behavior (such as `Graph`) are written as n
 
 ## References
 - [`@property` in Python](https://ellibrodepython.com/decorador-property-python): a built-in decorator that turns a class method into an attribute.
+- [`Enumerate` in Python](https://ellibrodepython.com/enumerate-python): Iterate with enumerate.

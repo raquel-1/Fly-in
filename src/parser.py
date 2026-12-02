@@ -72,6 +72,47 @@ class MapParser:
         self._has_start = False
         self._has_end = False
 
+    def main_parser(self, path: str) -> tuple[Graph, int]:
+        """Parse a map file
+        Args:
+            path: path to the map file
+        Retuns:
+            tuple[Graph, int]: build graf and N drones
+        """
+        try:
+            with open(path, 'r') as file:
+                lines = file.readlines
+        except Exception as e:
+            raise ParseError(ParseErrorType.FILE_ERROR, detail=str(e))
+
+        # local parser
+        for index, raw_line in enumerate(lines):
+            line_number = index + 1
+            line = self._clean_line(raw_line)
+            if line == "":
+                continue
+            self._parse_line(line, line_number)
+
+        # state parser (no line_number)
+        if self._nb_drones is None:
+            raise ParseError(ParseErrorType.EMPTY_FILE)
+        if not self._has_start:
+            raise ParseError(ParseErrorType.MISSING_START)
+        if not self._has_end:
+            raise ParseError(ParseErrorType.MISSING_END)
+
+    # ---------------------------------------------------------------------- 
+    def _parse_line(self, line: str, line_number: int) -> None:
+        if ":" not in line:
+            raise ParseError(
+                ParseErrorType.MISSING_COLON, line_number=line_number
+            )
+        pre, sub = line.split(":", 1)
+        if pre != "nb_drones":
+            raise ParseError(ParseErrorType.NB_DRONES_NOT_FIRST, line_number=line_number)
+        pass
+
+    # ----------------------------------------------------------------------
     @staticmethod
     def _clean_line(raw_line: str) -> str:
         """remove comments (#...)  and spaces"""
@@ -112,4 +153,3 @@ class MapParser:
             raise ParseError(
                 ParseErrorType.INVALID_ZONE_TYPE, line_number, value
             )
-
