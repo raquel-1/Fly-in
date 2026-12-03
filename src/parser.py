@@ -1,6 +1,6 @@
 from enum import Enum
 from src.graph import Graph
-from src.models import Connection, Zone, ZoneType
+from src.models import ZoneType
 
 
 class ParseErrorType(Enum):
@@ -101,18 +101,122 @@ class MapParser:
         if not self._has_end:
             raise ParseError(ParseErrorType.MISSING_END)
 
-    # ---------------------------------------------------------------------- 
+    # -----------------nb_drones--------------------------------------
+
     def _parse_line(self, line: str, line_number: int) -> None:
+        """look the prefix and call the right method"""
         if ":" not in line:
+            raise ParseError(ParseErrorType.MISSING_COLON, line_number, line)
+
+        pre, content = line.split(":", 1)
+        pre = pre.strip()
+        content = content.strip()
+
+        if self._nb_drones is None and pre != "nb_drones":
+            raise ParseError(ParseErrorType.NB_DRONES_NOT_FIRST, line_number)
+
+        if pre == "nb_drones":
+            self._parse_nb_drones(content, line_number)
+        elif pre in self.ZONE_PREFIXES:
+            self._parse_zone_line(pre, content, line_number)
+        elif pre == "connection":
+            self._parse_connection_line(content, line_number)
+        else:
             raise ParseError(
-                ParseErrorType.MISSING_COLON, line_number=line_number
+                ParseErrorType.UNKNOWN_LINE_TYPE, line_number, pre
             )
-        pre, sub = line.split(":", 1)
-        if pre != "nb_drones":
-            raise ParseError(ParseErrorType.NB_DRONES_NOT_FIRST, line_number=line_number)
+
+    def _parse_nb_drones(self, content: str, line_number: int) -> None:
+        """parse 'nb_drones: <positive INT>'"""
+        if self._nb_drones is not None:
+            raise ParseError(ParseErrorType.DUPLICATE_NB_DRONES, line_number)
+        try:
+            n_cont = int(content)
+        except ValueError:
+            raise ParseError(
+                ParseErrorType.INVALID_NB_DRONES, line_number, content
+            )
+        if n_cont <= 0:
+            raise ParseError(
+                ParseErrorType.INVALID_NB_DRONES, line_number, content
+            )
+        self._nb_drones = n_cont
+
+    # -----------------zones-------------------------------------- 
+
+    def _parse_zone_line(
+        self, prefix: str, content: str, line_number: int
+    ) -> None:
+        """parse '<name> <x> <y> [metadata]' and add the zone"""
         pass
 
-    # ----------------------------------------------------------------------
+    # -----------------connections--------------------------------------
+
+    def _parse_connection_line(self, content: str, line_number: int) -> None:
+        """Parse '<zone1>-<zone2> [metadata]' and add the connection"""
+        pass
+
+    # -----------------metadata--------------------------------------
+
+    @staticmethod
+    def _split_metadata(
+        content: str, line_number: int
+    ) -> tuple[str, str | None]:
+        """roof1 3 4 [zone=x color=red] → ("roof1 3 4", "zone=x color=red")
+
+        return None as metadata if there are no brackets
+        """
+        n_open = content.count("[")
+        n_close = content.count("]")
+        if n_open == 0  and n_close == 0:
+            return content, None
+
+        if n_open != 1 or n_close != 1 or not content.endswith("]"):
+            raise ParseError(
+                ParseErrorType.INVALID_METADATA, line_number, content
+            )
+        no_brackets, brackets = content.split("[", 1)
+        no_brackets = no_brackets.strip()
+        brackets = brackets[:-1].strip()
+        return no_brackets, brackets
+
+    @staticmethod
+    def _parse_metadata(
+        metadata: str | None,
+        allowed_keys: tuple[str, ...],
+        line_number: int,
+    ) -> dict[str, str]:
+        """transform [info] -> dict
+        'zone=x color=red' -> {'zone': 'x', 'color': 'red'}
+        None -> {}
+        only checks syntax and keys, values are checked later.
+        """
+        if not metadata:
+            return {}
+
+        result: dict[str, str] = {}        
+        parts = metadata.split()
+        for p in parts:
+            key, separator, value = p.partition("=")
+
+            if separator == "" or key == "" or value == "":
+                raise ParseError(
+                    ParseErrorType.INVALID_METADATA, line_number, p
+                )
+            if key not in allowed_keys:
+                raise ParseError(
+                    ParseErrorType.UNKNOWN_METADATA_KEY, line_number, key
+                )
+            if key in result:
+                raise ParseError(
+                    ParseErrorType.DUPLICATE_METADATA_KEY, line_number, key
+                )
+            result[key] = value
+
+        return result
+
+    # -------------spaces, str->int, error---------------------------
+
     @staticmethod
     def _clean_line(raw_line: str) -> str:
         """remove comments (#...)  and spaces"""
@@ -146,7 +250,7 @@ class MapParser:
 
     @staticmethod
     def _parse_zone_line(value: str, line_number: int) -> ZoneType:
-        """restricted' -> ZoneType.RESTRICTED"""
+        """restricted -> ZoneType.RESTRICTED"""
         try:
             return ZoneType(value)
         except ValueError:
