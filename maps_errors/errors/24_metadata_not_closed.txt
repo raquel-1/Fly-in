@@ -1,0 +1,4 @@
+nb_drones: 2
+start_hub: start 0 0
+end_hub: goal 2 0
+hub: middle 1 0 [zone=normal

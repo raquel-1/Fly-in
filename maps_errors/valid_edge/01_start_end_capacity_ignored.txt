@@ -1,0 +1,4 @@
+nb_drones: 3
+start_hub: start 0 0 [max_drones=0]
+end_hub: goal 2 0 [max_drones=-5]
+connection: start-goal

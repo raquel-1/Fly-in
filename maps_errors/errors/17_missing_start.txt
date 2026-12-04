@@ -1,0 +1,2 @@
+nb_drones: 2
+end_hub: goal 2 0

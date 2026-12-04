@@ -1,0 +1,6 @@
+# header comment
+nb_drones: 2   # inline comment
+
+start_hub:   start 0 0   [color=green]
+end_hub: goal -2 -3 [  color=red   zone=normal ]
+connection: start-goal   [max_link_capacity=2]
