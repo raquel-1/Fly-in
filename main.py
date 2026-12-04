@@ -1,6 +1,6 @@
 import sys
-
-from src.parser import MapParser, ParseError
+from src.parser import MapParser
+from src.parser_errors import ParseError
 
 
 def main() -> None:
