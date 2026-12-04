@@ -23,14 +23,14 @@ class DroneState(Enum):
 class Zone:
     """A hub in the drone network
     Attributes:
-        name: Unique identifier of the zone.
-        x: Horizontal coordinate on the map.
-        y: Vertical coordinate on the map.
-        zone_type: Rule/behavior category of the zone.
-        color: Optional display color tag.
-        max_drones: Maximum number of drones allowed simultaneously.
-        is_start: Whether this zone is the starting hub.
-        is_end: Whether this zone is the destination hub.
+        name: Unique identifier of the zone
+        x: Horizontal coordinate on the map
+        y: Vertical coordinate on the map
+        zone_type: Rule/behavior category of the zone
+        color: Optional display color tag
+        max_drones: Maximum number of drones allowed simultaneously
+        is_start: Whether this zone is the starting hub
+        is_end: Whether this zone is the destination hub
     """
     name: str
     x: int
@@ -56,12 +56,12 @@ class Zone:
 class Drone:
     """A drone moving through the network
     Attributes:
-        drone_id: Numeric identifier of the drone.
-        zone: Name of the current or origin zone.
-        state: Current state of the drone.
-        destination: Target zone name when in transit, or None.
-        turns_left: Remaining turns to finish the current move.
-        path: Sequence of zone names visited or planned.
+        drone_id: Numeric identifier of the drone
+        zone: Name of the current or origin zone
+        state: Current state of the drone
+        destination: Target zone name when in transit, or None
+        turns_left: Remaining turns to finish the current move
+        path: Sequence of zone names visited or planned
     """
 
     drone_id: int
@@ -86,9 +86,9 @@ class Drone:
 class Connection:
     """Bidirectional link between two zones
     Attributes:
-        zone_a: Name of the first connected zone.
-        zone_b: Name of the second connected zone.
-        max_link_capacity: Maximum drones that can use this link at once.
+        zone_a: Name of the first connected zone
+        zone_b: Name of the second connected zone
+        max_link_capacity: Maximum drones that can use this link at once
     """
 
     zone_a: str
@@ -99,7 +99,7 @@ class Connection:
     def name(self) -> str:
         """Return the connection name combining both zones
         Returns:
-            str: Connection string formatted as `"zone_a-zone_b"`.
+            str: Connection string formatted as `"zone_a-zone_b"`
         """
 
         return f"{self.zone_a}-{self.zone_b}"
